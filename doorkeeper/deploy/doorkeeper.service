@@ -1,0 +1,29 @@
+[Unit]
+Description=Doorkeeper: Discord gateway and wake queue for AI sessions
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=doorkeeper
+Group=doorkeeper
+ExecStart=/usr/bin/node /opt/doorkeeper/dist/main.js
+WorkingDirectory=/opt/doorkeeper
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=NODE_NO_WARNINGS=1
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/var/lib/doorkeeper
+ReadOnlyPaths=/etc/doorkeeper
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

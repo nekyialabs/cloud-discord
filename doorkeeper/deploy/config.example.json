@@ -1,0 +1,59 @@
+{
+  "_about": "Copy to /etc/doorkeeper/config.json and replace every ID with your own. Keys starting with _ are ignored. doorKeySha256 of all zeros means 'no key yet': run scripts/new-door-key.sh <mind>.",
+  "_guilds": {
+    "1000000000000000100": "Your server (primary)",
+    "1000000000000000200": "A second server (only pebble and lantern hear it)"
+  },
+  "listen": ["127.0.0.1"],
+  "port": 8780,
+  "dbPath": "/var/lib/doorkeeper/door.db",
+  "_heartbeat": "Optional. Remove the key below to run without one.",
+  "heartbeat": {
+    "url": "https://your-monitor.example/heartbeat/doorkeeper",
+    "name": "doorkeeper",
+    "keyFile": "/etc/doorkeeper/heartbeat.key",
+    "everySec": 300
+  },
+  "house": {
+    "houseMembers": {
+      "1000000000000000001": "Person",
+      "1000000000000000011": "Lantern",
+      "1000000000000000012": "Pebble",
+      "1000000000000000013": "Kettle"
+    },
+    "humans": ["1000000000000000001"],
+    "excludeChannels": ["1000000000000000301"],
+    "guardOverrides": {
+      "1000000000000000302": { "maxBotTurns": null }
+    },
+    "guildNames": { "1000000000000000200": "Second Server" },
+    "privateChannels": {
+      "1000000000000000302": { "retentionHours": 24 }
+    }
+  },
+  "minds": {
+    "lantern": {
+      "tokenFile": "/etc/doorkeeper/tokens/lantern",
+      "doorKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "guilds": ["1000000000000000100", "1000000000000000200"],
+      "quiet": { "from": "23:30", "to": "07:00", "tz": "Europe/London" },
+      "focusVip": ["1000000000000000001"],
+      "everyoneDelayMs": 0
+    },
+    "pebble": {
+      "tokenFile": "/etc/doorkeeper/tokens/pebble",
+      "doorKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "guilds": ["1000000000000000100", "1000000000000000200"],
+      "midTurn": false,
+      "focusVip": ["1000000000000000001"],
+      "everyoneDelayMs": 20000
+    },
+    "kettle": {
+      "tokenFile": "/etc/doorkeeper/tokens/kettle",
+      "doorKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "guilds": ["1000000000000000100"],
+      "focusVip": ["1000000000000000001"],
+      "everyoneDelayMs": 40000
+    }
+  }
+}

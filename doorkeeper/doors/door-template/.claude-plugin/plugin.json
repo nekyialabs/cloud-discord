@@ -1,0 +1,1 @@
+{ "name": "CHANGE-ME-door", "version": "0.2.1", "description": "A Discord door: long-polls the doorkeeper and wakes this session when someone calls" }

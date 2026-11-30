@@ -1,0 +1,23 @@
+{
+  "name": "doorkeeper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Discord gateway + wake queue for AI sessions (long-poll API), an add-on to cloud-discord",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test \".test-build/test/core/*.test.js\" && node --experimental-strip-types --no-warnings --test \"test/policy/*.test.ts\"",
+    "start": "node dist/main.js",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "discord.js": "^14.22.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.0"
+  }
+}
