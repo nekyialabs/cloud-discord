@@ -5,7 +5,7 @@ set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then echo "run with sudo" >&2; exit 1; fi
 mind="${1:-}"
-if [[ ! "$mind" =~ ^[a-z][a-z0-9_-]{0,31}$ ]]; then echo "usage: sudo $0 <mind>   (lowercase name, e.g. wren)" >&2; exit 1; fi
+if [[ ! "$mind" =~ ^[a-z][a-z0-9_-]{0,31}$ ]]; then echo "usage: sudo $0 <mind>   (lowercase name, e.g. lantern)" >&2; exit 1; fi
 dir=/etc/doorkeeper/tokens
 [[ -d "$dir" ]] || { echo "$dir missing: run scripts/install.sh first" >&2; exit 1; }
 

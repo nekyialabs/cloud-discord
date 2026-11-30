@@ -9,7 +9,7 @@ export const SEC = 1000;
 export const MIN = 60 * SEC;
 export const HOUR = 60 * MIN;
 
-export const ROWAN = 'U_ROWAN';
+export const PERSON = 'U_PERSON';
 export const OTHER = 'U_OTHER';       // a second person, not a focus VIP
 export const OUTSIDER = 'U_OUT';      // not in houseMembers
 
@@ -20,7 +20,7 @@ export function rules(name: string, over: Partial<MindRules> = {}): MindRules {
     botRoleIds: { G1: [`R_${name.toUpperCase()}`] },
     midTurn: true,
     quiet: null,
-    focusVip: [ROWAN],
+    focusVip: [PERSON],
     digestEveryMin: 30,
     guard: { maxBotTurns: 8, windowMin: 10, hourCap: 30, pauseMin: 10 },
     coalesceMs: 4000,
@@ -35,15 +35,15 @@ export function rules(name: string, over: Partial<MindRules> = {}): MindRules {
 
 export function baseConfig(): HouseConfig {
   return {
-    houseMembers: { [ROWAN]: 'Rowan', [OTHER]: 'Ivy Person', B_WREN: 'Wren', B_ASH: 'Ash', B_MOSS: 'Moss' },
-    humans: [ROWAN, OTHER],
+    houseMembers: { [PERSON]: 'Person', [OTHER]: 'Second Person', B_LANTERN: 'Lantern', B_PEBBLE: 'Pebble', B_KETTLE: 'Kettle' },
+    humans: [PERSON, OTHER],
     excludeChannels: ['C_RES'],
     guardOverrides: {},
     privateChannels: {},
     minds: {
-      wren: rules('wren'),
-      ash: rules('ash', { everyoneDelayMs: 20000 }),
-      moss: rules('moss', { everyoneDelayMs: 40000, guilds: ['G1', 'G2'] }),
+      lantern: rules('lantern'),
+      pebble: rules('pebble', { everyoneDelayMs: 20000 }),
+      kettle: rules('kettle', { everyoneDelayMs: 40000, guilds: ['G1', 'G2'] }),
     },
   };
 }
@@ -104,7 +104,7 @@ export function harness(tweak?: (cfg: HouseConfig) => void, opts: { leakyContext
     const id = p.id ?? `M${nextId++}`;
     return {
       id, guildId: 'G1', channelId: 'C1', channelName: 'general', parentId: null, parentName: null,
-      authorId: ROWAN, authorName: 'Rowan', authorIsBot: false, content: `message ${id}`,
+      authorId: PERSON, authorName: 'Person', authorIsBot: false, content: `message ${id}`,
       mentionsUserIds: [], mentionsRoleIds: [], mentionsEveryone: false,
       replyToMessageId: null, replyToAuthorId: null, attachments: 0, ts: now, edited: false, backfill: false,
       visibleTo: Object.keys(cfg.minds),

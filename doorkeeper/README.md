@@ -56,8 +56,8 @@ Local loop: `npm run build`, then `npm test` (node:test; no Discord connection, 
 ## Add a mind
 
 ```
-sudo /opt/doorkeeper/scripts/set-token.sh wren        # hidden prompt; writes /etc/doorkeeper/tokens/wren
-sudo /opt/doorkeeper/scripts/new-door-key.sh wren     # prints the door key ONCE; stores only its sha256
+sudo /opt/doorkeeper/scripts/set-token.sh lantern        # hidden prompt; writes /etc/doorkeeper/tokens/lantern
+sudo /opt/doorkeeper/scripts/new-door-key.sh lantern     # prints the door key ONCE; stores only its sha256
 sudo systemctl restart doorkeeper
 ```
 
@@ -103,7 +103,7 @@ B=http://127.0.0.1:8780
 
 # long-poll: returns at once if wakes > after exist, else holds up to `timeout` s (default 25, max 30)
 curl -s -H "$H" "$B/v1/wait?after=0&timeout=25"
-#  -> {"wakes":[{"seq":7,"mind":"wren","urgency":"now","channelId":"...","kinds":["mention"],"messageIds":["..."],"text":"...","createdAt":...}],
+#  -> {"wakes":[{"seq":7,"mind":"lantern","urgency":"now","channelId":"...","kinds":["mention"],"messageIds":["..."],"text":"...","createdAt":...}],
 #      "next":7,"holds":{}}      pass next as ?after= on the following call
 
 curl -s -H "$H" -X POST $B/v1/ack      -d '{"through":7}'                         # delivered up to seq 7

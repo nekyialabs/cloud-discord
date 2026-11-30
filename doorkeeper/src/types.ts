@@ -48,7 +48,7 @@ export type Urgency =
 export interface QuietHours { from: string; to: string; tz: string }   // "23:30", "07:00", "Europe/London"
 
 export interface MindRules {
-  name: string;                      // "wren", "ash"
+  name: string;                      // "lantern", "pebble"
   botUserId: Snowflake;              // filled by core from the gateway READY payload
   botRoleIds: Record<Snowflake, Snowflake[]>;   // per guild: EVERY role the bot's member holds (managed role included);
                                      // a mention of any of them counts as a mention (a tagged role that includes the bot
@@ -64,7 +64,7 @@ export interface MindRules {
   guard: { maxBotTurns: number; windowMin: number; hourCap: number; pauseMin: number };
   coalesceMs: number;                // quiet period after the last message in a channel before a wake is emitted (default 4000)
   maxWaitMs: number;                 // never hold a pending wake longer than this (default 15000)
-  everyoneDelayMs: number;           // this mind's stagger for @everyone (e.g. wren 0, ash 20000), so later minds see earlier answers
+  everyoneDelayMs: number;           // this mind's stagger for @everyone (e.g. lantern 0, pebble 20000), so later minds see earlier answers
   warmThreadHours: number;           // a channel/thread this mind posted in stays 'warm' this long (default 2)
   contextLines: number;              // recent messages carried in each wake (default 8)
   guilds: Snowflake[];               // guilds this mind hears; the first is its primary guild (@everyone counts only there)

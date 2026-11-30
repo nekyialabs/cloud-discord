@@ -6,10 +6,10 @@ import type { MsgView, Snowflake } from '../../src/types.js';
 export const GUILD = '1000000000000000040';
 export const CH = '1000000000000000041';
 export const PRIV = '1000000000000000090';
-export const WREN_BOT = '1000000000000000020';
-export const ROWAN = '1000000000000000010';
-export const WREN_KEY = 'wren-test-key';
-export const ASH_KEY = 'ash-test-key';
+export const LANTERN_BOT = '1000000000000000020';
+export const PERSON = '1000000000000000010';
+export const LANTERN_KEY = 'lantern-test-key';
+export const PEBBLE_KEY = 'pebble-test-key';
 
 export function testConfig(over: Record<string, any> = {}): DoorkeeperConfig {
   return parseConfig({
@@ -17,15 +17,15 @@ export function testConfig(over: Record<string, any> = {}): DoorkeeperConfig {
     port: 8780,
     dbPath: ':memory:',
     house: {
-      houseMembers: { [ROWAN]: 'Rowan', [WREN_BOT]: 'Wren', '1000000000000000060': 'Ash' },
-      humans: [ROWAN],
+      houseMembers: { [PERSON]: 'Person', [LANTERN_BOT]: 'Lantern', '1000000000000000060': 'Pebble' },
+      humans: [PERSON],
       excludeChannels: ['1000000000000000050'],
       guardOverrides: { [PRIV]: { maxBotTurns: null } },
       privateChannels: { [PRIV]: { retentionHours: 24 } },
     },
     minds: {
-      wren: { tokenFile: '/nope/wren', doorKeySha256: sha256hex(WREN_KEY), guilds: [GUILD] },
-      ash: { tokenFile: '/nope/ash', doorKeySha256: sha256hex(ASH_KEY), guilds: [GUILD], midTurn: false },
+      lantern: { tokenFile: '/nope/lantern', doorKeySha256: sha256hex(LANTERN_KEY), guilds: [GUILD] },
+      pebble: { tokenFile: '/nope/pebble', doorKeySha256: sha256hex(PEBBLE_KEY), guilds: [GUILD], midTurn: false },
     },
     ...over,
   });
@@ -39,7 +39,7 @@ export function view(over: Partial<MsgView> = {}): MsgView {
   const id = over.id ?? sf(++n);
   return {
     id, guildId: GUILD, channelId: CH, channelName: 'general', parentId: null, parentName: null,
-    authorId: ROWAN, authorName: 'Rowan', authorIsBot: false, content: 'hello',
+    authorId: PERSON, authorName: 'Person', authorIsBot: false, content: 'hello',
     mentionsUserIds: [], mentionsRoleIds: [], mentionsEveryone: false,
     replyToMessageId: null, replyToAuthorId: null, attachments: 0,
     ts: Date.now(), edited: false, visibleTo: [], backfill: false, ...over,

@@ -13,23 +13,23 @@ test('visibility: visibleTo lists every connected mind whose bot can see the cha
   const hub = new Hub({ config: testConfig(), store: new Store(':memory:') });
   const seen: MsgView[] = [];
   hub.setPolicy(policyOf(seen));
-  const wren = new FakeGateway('wren'), ash = new FakeGateway('ash');
-  ash.sees = new Set([CH]);
-  wren.sees = new Set([CH, PRIV]);
-  hub.addGateway(wren); hub.addGateway(ash);
-  hub.ingest('wren', view({ id: sf(1), channelId: CH }));
-  hub.ingest('wren', view({ id: sf(2), channelId: PRIV }));          // nook: ash's bot is not in the room
-  assert.deepEqual(seen[0].visibleTo.sort(), ['ash', 'wren']);
-  assert.deepEqual(seen[1].visibleTo, ['wren']);
-  ash.state = 'disconnected';
-  hub.ingest('ash', view({ id: sf(3), channelId: CH }));
-  assert.deepEqual(seen[2].visibleTo, ['wren'], 'a bot that is down is not counted');
-  assert.deepEqual(hub.recent(CH, 5).at(-1)!.visibleTo, ['wren']);
+  const lantern = new FakeGateway('lantern'), pebble = new FakeGateway('pebble');
+  pebble.sees = new Set([CH]);
+  lantern.sees = new Set([CH, PRIV]);
+  hub.addGateway(lantern); hub.addGateway(pebble);
+  hub.ingest('lantern', view({ id: sf(1), channelId: CH }));
+  hub.ingest('lantern', view({ id: sf(2), channelId: PRIV }));          // nook: pebble's bot is not in the room
+  assert.deepEqual(seen[0].visibleTo.sort(), ['lantern', 'pebble']);
+  assert.deepEqual(seen[1].visibleTo, ['lantern']);
+  pebble.state = 'disconnected';
+  hub.ingest('pebble', view({ id: sf(3), channelId: CH }));
+  assert.deepEqual(seen[2].visibleTo, ['lantern'], 'a bot that is down is not counted');
+  assert.deepEqual(hub.recent(CH, 5).at(-1)!.visibleTo, ['lantern']);
 });
 
 test('carryover: pending messages are saved (replacing the last save) and replayed as backfill, once', () => {
   const store = new Store(':memory:');
-  const pending = [view({ id: sf(1), visibleTo: ['wren'] }), view({ id: sf(2), channelId: PRIV, visibleTo: ['wren'] })];
+  const pending = [view({ id: sf(1), visibleTo: ['lantern'] }), view({ id: sf(2), channelId: PRIV, visibleTo: ['lantern'] })];
   const hub = new Hub({ config: testConfig(), store });
   hub.setPolicy(policyOf([], () => pending));
   assert.equal(hub.saveCarryover(), 2);
@@ -40,9 +40,9 @@ test('carryover: pending messages are saved (replacing the last save) and replay
   const hub2 = new Hub({ config: testConfig(), store });
   hub2.setPolicy(policyOf(seen));
   assert.equal(hub2.replayCarryover(), 1);
-  assert.equal(seen[0].id, sf(1)); assert.equal(seen[0].backfill, true); assert.deepEqual(seen[0].visibleTo, ['wren']);
+  assert.equal(seen[0].id, sf(1)); assert.equal(seen[0].backfill, true); assert.deepEqual(seen[0].visibleTo, ['lantern']);
   assert.equal(hub2.replayCarryover(), 0, 'table cleared');
-  hub2.ingest('wren', view({ id: sf(1) }));
+  hub2.ingest('lantern', view({ id: sf(1) }));
   assert.equal(seen.length, 1, 'replayed ids are known, so a gap-fill duplicate is ignored');
 });
 
@@ -66,17 +66,17 @@ test('gap-fill: a failed fetch leaves the cursor alone and a retry fills it', as
   hub.retryMs = 10 ** 7;
   const seen: MsgView[] = [];
   hub.setPolicy(policyOf(seen));
-  const gw = new FakeGateway('wren');
+  const gw = new FakeGateway('lantern');
   gw.history.set(CH, [view({ id: sf(6) }), view({ id: sf(7) })]);
   gw.targets = [{ channelId: CH, guildId: view().guildId, parentId: null, lastMessageId: sf(7) }];
   hub.addGateway(gw);
   gw.failFetch = true;
-  await hub.resync('wren');
+  await hub.resync('lantern');
   assert.equal(store.allCursors()[CH], sf(5));
-  hub.ingest('wren', view({ id: sf(9) }));                            // live message while the gap is unfilled
+  hub.ingest('lantern', view({ id: sf(9) }));                            // live message while the gap is unfilled
   assert.equal(store.allCursors()[CH], sf(5), 'live traffic does not skip over the hole');
   gw.failFetch = false;
-  await hub.resync('wren');
+  await hub.resync('lantern');
   assert.deepEqual(seen.map(m => m.id), [sf(9), sf(6), sf(7)]);
   assert.equal(store.allCursors()[CH], sf(9));
 });
@@ -86,12 +86,12 @@ test('gap-fill: a resync requested while one runs is rerun afterwards, not dropp
   store.setCursor(CH, sf(5), 1);
   const hub = new Hub({ config: testConfig(), store });
   hub.setPolicy(policyOf([]));
-  const gw = new FakeGateway('wren');
+  const gw = new FakeGateway('lantern');
   let calls = 0;
   gw.syncTargets = async () => { calls++; await new Promise(r => setTimeout(r, 20)); return []; };
   hub.addGateway(gw);
-  const first = hub.resync('wren');
-  await hub.resync('wren');          // arrives mid-run
+  const first = hub.resync('lantern');
+  await hub.resync('lantern');          // arrives mid-run
   await first;
   await new Promise(r => setTimeout(r, 80));
   assert.equal(calls, 2);
@@ -114,11 +114,11 @@ test('state pruning: expired holds, watches, presence and warm go; live and open
 test('state pruning happens on saveState and in pruneAllStates', () => {
   const store = new Store(':memory:');
   const hub = new Hub({ config: testConfig(), store, now: () => 1000 });
-  const s = hub.state('wren');
+  const s = hub.state('lantern');
   s.holds.gone = { until: 10, since: 1 };
-  hub.saveState('wren', s);
-  assert.deepEqual(store.loadState('wren').holds, {});
-  hub.state('ash').presence.x = 5;
+  hub.saveState('lantern', s);
+  assert.deepEqual(store.loadState('lantern').holds, {});
+  hub.state('pebble').presence.x = 5;
   hub.pruneAllStates();
-  assert.deepEqual(store.loadState('ash').presence, {});
+  assert.deepEqual(store.loadState('pebble').presence, {});
 });

@@ -4,7 +4,7 @@ import { buildMsgView, componentText, type RawMessage } from '../../src/core/msg
 
 const raw = (over: Partial<RawMessage> = {}): RawMessage => ({
   id: '1', guildId: 'g', channelId: 'c', channelName: 'general', parentId: null, parentName: null, type: 0,
-  content: '', author: { id: 'a', name: 'Rowan', bot: false },
+  content: '', author: { id: 'a', name: 'Person', bot: false },
   mentions: { users: [], roles: [], channels: [], everyone: false },
   replyToMessageId: null, replyToAuthorId: null, attachments: 0, createdTimestamp: 1000, edited: false, ...over,
 });
@@ -12,9 +12,9 @@ const raw = (over: Partial<RawMessage> = {}): RawMessage => ({
 test('mentions become names; ids stay in the id lists', () => {
   const v = buildMsgView(raw({
     content: 'hi <@10> and <@!11>, ping <@&20> in <#30>, also <@99>',
-    mentions: { users: [{ id: '10', name: 'Wren' }, { id: '11', name: 'Ash' }], roles: [{ id: '20', name: 'house' }], channels: [{ id: '30', name: 'nook' }], everyone: false },
-  }), { '99': 'Moss' });
-  assert.equal(v.content, 'hi @Wren and @Ash, ping @house in #nook, also @Moss');
+    mentions: { users: [{ id: '10', name: 'Lantern' }, { id: '11', name: 'Pebble' }], roles: [{ id: '20', name: 'house' }], channels: [{ id: '30', name: 'nook' }], everyone: false },
+  }), { '99': 'Kettle' });
+  assert.equal(v.content, 'hi @Lantern and @Pebble, ping @house in #nook, also @Kettle');
   assert.deepEqual(v.mentionsUserIds, ['10', '11']);
   assert.deepEqual(v.mentionsRoleIds, ['20']);
 });
@@ -32,8 +32,8 @@ test('component text is appended, with mentions resolved', () => {
   ] }];
   assert.equal(componentText(comps),
     'Report for <@10>\nsection text\n[link: Open https://x.test]\n[button: Go]\n[gallery: 2 image(s)]');
-  const v = buildMsgView(raw({ content: 'top', components: comps, mentions: { users: [{ id: '10', name: 'Wren' }], roles: [], channels: [], everyone: false } }));
-  assert.ok(v.content.startsWith('top\nReport for @Wren\n'));
+  const v = buildMsgView(raw({ content: 'top', components: comps, mentions: { users: [{ id: '10', name: 'Lantern' }], roles: [], channels: [], everyone: false } }));
+  assert.ok(v.content.startsWith('top\nReport for @Lantern\n'));
 });
 
 test('fields carry through: reply, thread, edited, attachments, everyone', () => {

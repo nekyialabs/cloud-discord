@@ -6,7 +6,7 @@ import { Hub } from '../../src/core/hub.js';
 import { createHandler } from '../../src/core/server.js';
 import { Store } from '../../src/core/store.js';
 import type { Wake } from '../../src/types.js';
-import { CH, WREN_KEY, ASH_KEY, testConfig } from './helpers.js';
+import { CH, LANTERN_KEY, PEBBLE_KEY, testConfig } from './helpers.js';
 
 let server: http.Server, base: string, hub: Hub, store: Store;
 const logs: string[] = [];
@@ -17,7 +17,7 @@ const wake = (mind: string, text: string): Wake =>
 let rid = 0;
 const rpc = async (method: string, params: unknown = {}, o: { key?: string | null; path?: string } = {}) => {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
-  if (o.key !== null && !o.path) headers.authorization = `Bearer ${o.key ?? WREN_KEY}`;
+  if (o.key !== null && !o.path) headers.authorization = `Bearer ${o.key ?? LANTERN_KEY}`;
   const res = await fetch(base + (o.path ?? '/mcp'), { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) });
   const text = await res.text();
   let json: any = null; try { json = JSON.parse(text); } catch { /* empty */ }
@@ -45,7 +45,7 @@ test('initialize echoes the protocol version and names the server; initialized i
   assert.equal(r.json.result.serverInfo.name, 'doorkeeper');
   assert.deepEqual(r.json.result.capabilities, { tools: {} });
   assert.equal((await rpc('initialize', {})).json.result.protocolVersion, '2025-06-18');
-  const res = await fetch(base + '/mcp', { method: 'POST', headers: { authorization: `Bearer ${WREN_KEY}` }, body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) });
+  const res = await fetch(base + '/mcp', { method: 'POST', headers: { authorization: `Bearer ${LANTERN_KEY}` }, body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) });
   assert.equal(res.status, 202);
   assert.equal(await res.text(), '');
   assert.deepEqual((await rpc('ping')).json.result, {});
@@ -59,20 +59,20 @@ test('tools/list names every door tool', async () => {
 test('door_wait returns a wake emitted while waiting, then next: <seq>', async () => {
   const p = tool('door_wait', { after: store.head(), timeout_s: 5 });
   await new Promise(r => setTimeout(r, 100));
-  hub.emitWake(wake('wren', 'first wake'));
-  hub.emitWake(wake('ash', 'not for wren'));
+  hub.emitWake(wake('lantern', 'first wake'));
+  hub.emitWake(wake('pebble', 'not for lantern'));
   const r = await p;
   const lines = textOf(r).split('\n');
   assert.equal(lines[0], 'first wake');
   assert.match(lines[lines.length - 1], /^next: \d+$/);
-  assert.ok(!textOf(r).includes('not for wren'));
+  assert.ok(!textOf(r).includes('not for lantern'));
   const seq = Number(lines[lines.length - 1].slice(6));
   await tool('door_ack', { through: seq });
 });
 
 test('door_wait joins several wakes with ---', async () => {
   const after = store.head();
-  hub.emitWake(wake('wren', 'one')); hub.emitWake(wake('wren', 'two'));
+  hub.emitWake(wake('lantern', 'one')); hub.emitWake(wake('lantern', 'two'));
   const t = textOf(await tool('door_wait', { after, timeout_s: 1 }));
   assert.match(t, /^one\n---\ntwo\nnext: \d+$/);
 });
@@ -80,7 +80,7 @@ test('door_wait joins several wakes with ---', async () => {
 test('door_wait without after continues from the acked cursor, and times out cleanly', async () => {
   const head = store.head();
   await tool('door_ack', { through: head });
-  hub.emitWake(wake('wren', 'after the ack'));
+  hub.emitWake(wake('lantern', 'after the ack'));
   const t = textOf(await tool('door_wait', { timeout_s: 1 }));
   assert.match(t, /^after the ack\nnext: \d+$/);
   assert.ok(!t.includes('one'));
@@ -89,7 +89,7 @@ test('door_wait without after continues from the acked cursor, and times out cle
 });
 
 test('the other tools share /v1 validation and report errors as isError', async () => {
-  assert.equal((await tool('door_hold', { reason: 'with Rowan', on: true, minutes: 5 })).json.result.isError, undefined);
+  assert.equal((await tool('door_hold', { reason: 'with Person', on: true, minutes: 5 })).json.result.isError, undefined);
   const bad = await tool('door_hold', { reason: '', on: true });
   assert.equal(bad.json.result.isError, true);
   assert.match(textOf(bad), /reason must be/);
@@ -100,30 +100,30 @@ test('the other tools share /v1 validation and report errors as isError', async 
   assert.equal((await tool('door_presence', { channel_id: 'x', minutes: 10 })).json.result.isError, true);
   assert.equal((await tool('door_ack', { through: -1 })).json.result.isError, true);
   const me = JSON.parse(textOf(await tool('door_me')));
-  assert.equal(me.mind, 'wren');
-  assert.ok(me.state.holds['with Rowan']);
+  assert.equal(me.mind, 'lantern');
+  assert.ok(me.state.holds['with Person']);
   assert.ok(me.state.presence[CH]);
-  assert.equal((await tool('door_hold', { reason: 'with Rowan', on: false })).json.result.isError, undefined);
+  assert.equal((await tool('door_hold', { reason: 'with Person', on: false })).json.result.isError, undefined);
 });
 
 test('auth: header, path form, wrong key 401, GET 405; the mind comes from the key', async () => {
-  assert.equal((await rpc('ping', {}, { key: ASH_KEY })).status, 200);
-  const viaPath = await tool('door_me', {}, { path: `/mcp/k/${ASH_KEY}` });
+  assert.equal((await rpc('ping', {}, { key: PEBBLE_KEY })).status, 200);
+  const viaPath = await tool('door_me', {}, { path: `/mcp/k/${PEBBLE_KEY}` });
   assert.equal(viaPath.status, 200);
-  assert.equal(JSON.parse(textOf(viaPath)).mind, 'ash');
+  assert.equal(JSON.parse(textOf(viaPath)).mind, 'pebble');
   assert.equal((await rpc('ping', {}, { key: 'nope' })).status, 401);
   assert.equal((await rpc('ping', {}, { key: null })).status, 401);
   assert.equal((await rpc('ping', {}, { path: '/mcp/k/nope' })).status, 401);
   assert.equal((await rpc('ping', {}, { path: '/mcp/k/' })).status, 401);
-  assert.equal((await fetch(base + '/mcp', { headers: { authorization: `Bearer ${WREN_KEY}` } })).status, 405);
-  assert.equal((await fetch(base + `/mcp/k/${WREN_KEY}`)).status, 405);
-  assert.ok(!logs.some(l => l.includes(WREN_KEY) || l.includes(ASH_KEY) || l.includes('/mcp/k/')));
+  assert.equal((await fetch(base + '/mcp', { headers: { authorization: `Bearer ${LANTERN_KEY}` } })).status, 405);
+  assert.equal((await fetch(base + `/mcp/k/${LANTERN_KEY}`)).status, 405);
+  assert.ok(!logs.some(l => l.includes(LANTERN_KEY) || l.includes(PEBBLE_KEY) || l.includes('/mcp/k/')));
 });
 
 test('unknown tool and method are JSON-RPC errors; bad JSON is a parse error', async () => {
   assert.equal((await tool('door_nope')).json.error.code, -32602);
   assert.equal((await rpc('nope/nope')).json.error.code, -32601);
-  const res = await fetch(base + '/mcp', { method: 'POST', headers: { authorization: `Bearer ${WREN_KEY}` }, body: '{not json' });
+  const res = await fetch(base + '/mcp', { method: 'POST', headers: { authorization: `Bearer ${LANTERN_KEY}` }, body: '{not json' });
   assert.equal(res.status, 400);
   assert.equal(((await res.json()) as any).error.code, -32700);
 });

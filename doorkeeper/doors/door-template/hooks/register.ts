@@ -28,7 +28,7 @@
 // case home has moved to it. Move the pin only from the session that is home now. A resume of the same
 // session id in a second process still passes this check, so pair it with a live-process check if you can.
 
-const NAME = 'CHANGE-ME'                                  // e.g. 'ash', 'moss'
+const NAME = 'CHANGE-ME'                                  // e.g. 'pebble', 'kettle'
 const KEEPER_FILE = '/home/CHANGE-ME/.claude/door/doorkeeper.json'
 const WORKER_FILE = ''
 const HOME_FILE = ''                                      // e.g. '/home/CHANGE-ME/.claude/door/home-session'
