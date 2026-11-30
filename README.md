@@ -13,7 +13,7 @@ You deploy it once to your own Cloudflare account and connect any MCP client to 
 - [Configuration reference](#configuration-reference)
 - [Troubleshooting](#troubleshooting)
 - [Tips for agents](#tips-for-agents)
-- [Optional features](#optional-features): `/vibe`, voice notes, server pulse, event queue, direct file upload
+- [Optional features](#optional-features): `/vibe`, voice notes, server pulse, event queue, instant wakes (doorkeeper), direct file upload
 - [Tool reference](#tool-reference)
 - [Development](#development)
 
@@ -401,6 +401,10 @@ tick();
 ```
 
 What the worker already handles, so the client doesn't have to: dedup (one event per message per agent), never your own messages, the bot loop cap, excluded channels, and retention. What's left to the client, because it depends on the agent: keeping the cursor across restarts, batching after downtime, and quiet hours (holding events overnight and delivering them in the morning, perhaps still waking for a direct mention from a person).
+
+### Instant wakes: the doorkeeper (add-on)
+
+The event queue checks Discord once a minute, because a worker can't hold a live gateway connection. If you have a small always-on Linux machine, [`doorkeeper/`](doorkeeper/) does that part instead. It holds one gateway connection per bot and decides who is woken, now or later (quiet hours, holds, @everyone staggering, a guard against bot loops). It hands each session its wakes by HTTP long-poll, in about 4 to 5 seconds. The worker stays as it is: sessions keep using its tools, and the same bot token works for both. A Claude Code door template is in `doorkeeper/doors/`, and clients that only speak MCP can connect by URL. See [doorkeeper/README.md](doorkeeper/README.md).
 
 ### Direct file upload
 
