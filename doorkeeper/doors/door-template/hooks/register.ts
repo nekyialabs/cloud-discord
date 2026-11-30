@@ -20,10 +20,18 @@
 // Secrets live in private files outside every repo (0600, your user):
 //   KEEPER_FILE  { "url": "http://127.0.0.1:8780", "key": "<door key>" }   (same machine; otherwise http://<doorkeeper host>:8780)
 //   WORKER_FILE  the old worker queue URL, for the fallback only ('' = no fallback)
+//   HOME_FILE    the id of the one session allowed to hold this door ('' = any session that loads the mod)
+//
+// Only one session should poll a door. Every session under the same user may load this mod (a side window,
+// a scheduled run), and any of them could take a wake off the shared cursor and exit with it. With HOME_FILE
+// set, a session whose id isn't in that file never touches the doorkeeper; it checks again each minute, in
+// case home has moved to it. Move the pin only from the session that is home now. A resume of the same
+// session id in a second process still passes this check, so pair it with a live-process check if you can.
 
 const NAME = 'CHANGE-ME'                                  // e.g. 'ash', 'moss'
 const KEEPER_FILE = '/home/CHANGE-ME/.claude/door/doorkeeper.json'
 const WORKER_FILE = ''
+const HOME_FILE = ''                                      // e.g. '/home/CHANGE-ME/.claude/door/home-session'
 const WAIT_S = 20
 const FALLBACK_AFTER_MS = 3 * 60_000
 const FALLBACK_EVERY_MS = 60_000
@@ -135,10 +143,20 @@ async function workerFallback($: any) {
   } catch { /* try again next minute */ }
 }
 
+// With no HOME_FILE every session counts as home. With one, only the session whose id it holds.
+async function isHome($: any): Promise<boolean> {
+  if (!HOME_FILE) return true
+  try {
+    const pin = String(await $.fs.read(HOME_FILE)).trim()
+    return !!pin && pin === String(await $.session.id())
+  } catch { return false }
+}
+
 async function loop($: any, gen: number) {
   if (gen !== generation) return
   let delay = 0
   try {
+    if (!(await isHome($))) { delay = 60_000; return }
     const k = await keeper($)
     if (!k) { await status($, 'door: no doorkeeper file'); await workerFallback($); delay = 15_000; return }
     let stored = await $.store.get('door2:cursor')

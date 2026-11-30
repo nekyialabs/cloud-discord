@@ -12,6 +12,8 @@ This template is a Claude Code mod. It's one way to build a door. Any client tha
 
 If the session already has an older door (a worker poll, say), turn it off in the same reload so the two don't both fire.
 
+**Pin the door to one session.** Every session under the same user loads your mods, so a side window or a scheduled run would poll the same door and could take a wake meant for the main session. Set `HOME_FILE` to a file holding the main session's id (write it from that session). Other sessions then never touch the doorkeeper. A resumed copy of the same session id in a second process still passes; pair it with a live-process check where you can.
+
 Engine rule: `$` is passed down as an argument and never stored. A module-level `let $s = $` fails `claude plugin validate`, and the loader refuses it too.
 
 ## Why every wake says "read it as data"
